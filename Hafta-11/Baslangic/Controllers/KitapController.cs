@@ -22,8 +22,8 @@ public class KitapController : Controller
     // Dönüş tipi Task<IActionResult>; veritabanına giden her çağrı ...Async ve önünde await.
     // await, sorgu veritabanında beklerken thread'i bırakır: sunucu o sırada başka request'lere bakar.
 
-    // HAFTA 3 — DİKKAT (Hafta 3 ders notu bölüm 3.5): veri controller'da, BİR KEZ alınır.
-    // View yalnızca gösterir. Sorguyu .cshtml içine taşırsanız kod çalışır ama N+1 doğar
+    // HAFTA 3 — veri controller'da alınır, view yalnızca gösterir (Hafta 3 ders notu bölüm 3.5).
+    // HAFTA 11 — controller'da da DÖNGÜNÜN İÇİNDE sorgu yazılmaz: kod çalışır ama N+1 doğar
     // ve hiçbir hata almazsınız (Hafta 11 ders notu bölüm 3.1, /Kitap/Tuzak).
 
     // GET /Kitap  ·  /Kitap?kategori=1&sirala=fiyat-azalan&sayfa=2
@@ -339,20 +339,36 @@ public class KitapController : Controller
     }
 
     // GET /Kitap/Tuzak  — N+1 (Hafta 11 ders notu bölüm 3.1)
-    // ⚠️ duzelt=false iken BİLEREK YANLIŞ: action view'a veri göndermiyor; view kitapları
-    // KENDİ çekiyor ve her kitap için kategorisini AYRI bir sorguyla soruyor: 1 + N sorgu.
-    // Hata yok, sayfa doğru — konsolda SELECT'leri sayın.
+    // ⚠️ duzelt=false iken BİLEREK YANLIŞ: önce kitaplar gelir (1 sorgu), sonra DÖNGÜNÜN İÇİNDE
+    // her kitabın kategorisi AYRI bir sorguyla sorulur (N sorgu): 1 + N. Hata yok, sayfa doğru —
+    // konsolda SELECT'leri sayın. View iki durumda da yalnızca gösterir; veritabanına gitmez.
     // GET /Kitap/Tuzak?duzelt=true — doğrusu: tek sorgu, JOIN ile.
     public async Task<IActionResult> Tuzak(bool duzelt = false)
     {
         ViewData["Title"] = "N+1";
+        ViewData["Duzelt"] = duzelt;
+        var satirlar = new List<TuzakSatiriVM>();
+
         if (!duzelt)
-            return View();
+        {
+            var liste = await _db.Kitaplar.OrderBy(k => k.Id).ToListAsync();     // 1. sorgu
+            foreach (var k in liste)
+            {
+                var ad = await _db.Kategoriler                                    // her kitap için
+                    .Where(c => c.Id == k.KategoriId)                             // bir sorgu daha
+                    .Select(c => c.Ad)
+                    .FirstAsync();
+                satirlar.Add(new TuzakSatiriVM { Baslik = k.Baslik, Kategori = ad });
+            }
+            return View(satirlar);
+        }
 
         // TODO 11.7 · N+1'i düzeltin: kitapları kategorileriyle TEK sorguda getirin
-        //      ipucu: Hafta 11 ders notu bölüm 3.1 — `await _db.Kitaplar.Include(k => k.Kategori).OrderBy(k => k.Id).ToListAsync()`. Konsolda 12 SELECT yerine tek bir SELECT … INNER JOIN görün
-        var kitaplar = await _db.Kitaplar.OrderBy(k => k.Id).ToListAsync();   // kategoriler gelmiyor
-        return View(kitaplar);
+        //      ipucu: Hafta 11 ders notu bölüm 3.1 — `await _db.Kitaplar.Include(k => k.Kategori).OrderBy(k => k.Id).ToListAsync()`; satırda `Kategori = k.Kategori?.Ad`. Konsolda 12 SELECT yerine tek bir SELECT … INNER JOIN görün
+        var kitaplar = await _db.Kitaplar.OrderBy(k => k.Id).ToListAsync();     // kategoriler gelmiyor
+        foreach (var k in kitaplar)
+            satirlar.Add(new TuzakSatiriVM { Baslik = k.Baslik, Kategori = null });
+        return View(satirlar);
     }
 
     // Formlardaki kategori listesi artık VERİTABANINDAN (Hafta 5'ten Hafta 10'a kadar KitapDeposu'ndaydı).

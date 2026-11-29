@@ -13,10 +13,11 @@
 - **İlişki** — iki tablo, foreign key, bire-çok; foreign key bir kısıttır
 - **Navigation property** — `Kitap.Kategori` ve `Kategori.Kitaplar`: tabloda sütunu yok; migration `KategoriIliskisi` (tablo, seed, index, foreign key)
 - **İlişkili veriyi yüklemek** — `Include`; yazılmazsa navigation `null`; tek kayıt için `FirstOrDefaultAsync`
+- **İlişki modelleme** — principal ve dependent; required (`int`) ve optional (`int?`); bire-bir, bire-çok, çoka-çok; convention, `[ForeignKey]`, `[InverseProperty]`, Fluent API; delete behavior (`Cascade`, `Restrict`, `ClientSetNull`); ilişkiyi foreign key, navigation ya da koleksiyonla değiştirmek
 - **Sorgu veritabanında** — `IEnumerable` ↔ `IQueryable`; `Where`, `OrderBy`, `Skip`/`Take` SQL'e çevrilir (`WHERE`, `ORDER BY`, `LIMIT`/`OFFSET`); sonucu isteyen çağrı en sonda
 - **Toplama ve gruplama** — `CountAsync`, `SumAsync`, `AverageAsync`…; navigation üzerinden `GroupBy` (JOIN) ve `Count` (alt sorgu)
 - **Ne çevrilir, ne çevrilmez** — *could not be translated*; metin karşılaştırmasında veritabanının kuralı
-- **N+1** — döngüde sorgu; `Include` ile tek sorgu
+- **N+1** — döngünün içinde sorgu (controller'da olsa bile); `Include` ile tek sorgu
 - **async / await** — `async Task<IActionResult>`, `…Async` metotlar
 
 🧩 **Haftanın ilkesi — Süzmeyi veritabanına yaptır, belleğe yalnızca göstereceğini getir.**
@@ -66,7 +67,7 @@ gönderdiği her SQL orada `Executed DbCommand` satırıyla görünür. Bu hafta
 | **TODO 11.4** | Liste sorgusunu veritabanına taşıyın: IQueryable ile kurun, ToListAsync en sona | `Controllers/KitapController.cs` | Hafta 11 ders notu bölüm 2.3 — `IQueryable<Kitap> sorgu = _db.Kitaplar;` ile başlayın; Where/OrderBy/Skip/Take aynen kalır; sayım `await sorgu.CountAsync()`, sonuç `await sorgu.Skip(…).Take(…).ToListAsync()`. Konsoldaki SQL'de WHERE, ORDER BY ve LIMIT'i görün |
 | **TODO 11.5** | İstatistiği veritabanında hesaplayın: toplama metotlarının Async hâlleri; gruplamayı kategori adına göre navigation üzerinden yapın | `Controllers/KitapController.cs` | Hafta 11 ders notu bölüm 2.4 — `await _db.Kitaplar.CountAsync()`, `SumAsync(k => k.Fiyat)` …; gruplama `GroupBy(k => k.Kategori!.Ad)` ve `Select(g => new KategoriOzetVM { … })`, sonda `ToListAsync()`. Konsolda GROUP BY ve INNER JOIN'i görün |
 | **TODO 11.6** | Her kategorinin kitap sayısını veritabanında hesaplayın: navigation üzerinden Count | `Controllers/KategoriController.cs` | Hafta 11 ders notu bölüm 2.5 — `_db.Kategoriler.Select(k => new KategoriSatiriVM { Id = k.Id, Ad = k.Ad, Adet = k.Kitaplar.Count })`, sonda `ToListAsync()`. Include gerekmez: Select'in içindeki navigation SQL'e çevrilir |
-| **TODO 11.7** | N+1'i düzeltin: kitapları kategorileriyle TEK sorguda getirin | `Controllers/KitapController.cs`<br>`Views/Kitap/Tuzak.cshtml` | Hafta 11 ders notu bölüm 3.1 — `await _db.Kitaplar.Include(k => k.Kategori).OrderBy(k => k.Id).ToListAsync()`. Konsolda 12 SELECT yerine tek bir SELECT … INNER JOIN görün |
+| **TODO 11.7** | N+1'i düzeltin: kitapları kategorileriyle TEK sorguda getirin | `Controllers/KitapController.cs` | Hafta 11 ders notu bölüm 3.1 — `await _db.Kitaplar.Include(k => k.Kategori).OrderBy(k => k.Id).ToListAsync()`; satırda `Kategori = k.Kategori?.Ad`. Konsolda 12 SELECT yerine tek bir SELECT … INNER JOIN görün |
 <!-- GOREVLER-SON -->
 
 ### Bu hafta eklenenler
@@ -80,7 +81,7 @@ gönderdiği her SQL orada `Executed DbCommand` satırıyla görünür. Bu hafta
 | `Migrations/…_KategoriIliskisi.cs` (yalnızca Bitmiş) | İkinci migration: `CreateTable`, `InsertData`, `CreateIndex`, `AddForeignKey` |
 | `Controllers/KitapController.cs` | Bütün action'lar async; liste `IQueryable` ile veritabanında; detay `Include` ile — TODO 11.3 – 11.5, 11.7 |
 | `Controllers/KategoriController.cs` | Kategori sayıları alt sorguyla — TODO 11.6 |
-| `Views/Kitap/Tuzak.cshtml` | N+1 gösterisi ve düzeltmesi — TODO 11.7 |
+| `Views/Kitap/Tuzak.cshtml`, `ViewModels/TuzakSatiriVM.cs` | N+1 sayfası: listeyi controller hazırlar, view yalnızca gösterir (veritabanına gitmez) |
 | Formlar (`Index`, `EkleTH`, `Duzenle`, `Etiket`) | Kategori listesi artık veritabanından |
 
 ### Denemeye değer adresler
@@ -108,6 +109,8 @@ Bunları **Bitmiş** projenin bir kopyasında deneyin.
 | `Ara`'yı veritabanına taşıyın: `.Where(k => k.Baslik.Contains(kelime, StringComparison.CurrentCultureIgnoreCase))` | `KitapController.Ara` | **500**: *The LINQ expression … could not be translated* |
 | Aynı aramayı `StringComparison`'sız yazın: `Contains("ince")` | `KitapController.Ara` | Hata yok, sonuç **boş**: SQLite `instr` büyük/küçük harf ayırır |
 | Yeni bir kitabı `KategoriId = 99` ile kaydedin | kodda | *DbUpdateException* · *SQLite Error 19: 'FOREIGN KEY constraint failed'.* |
+| `int KategoriId`'yi `int?` yapın, `Add-Migration` (uygulamayın, okuyun) | `Models/Kitap.cs` | Proje derlenir; `Up()`'ta `AlterColumn(… nullable: true)` ve **`onDelete`'siz** `AddForeignKey`: ilişki optional, silme davranışı ClientSetNull (ders notu bölüm 1.6, 1.9). `Remove-Migration` ile geri alın |
+| Yeni bir deneme sınıfında foreign key'e convention dışı ad verin: `int KatNo` + `Kategori? Kategori` | ayrı bir sınıf | Hata yok; tabloda `KatNo` düz sütun ve **ikinci bir**, nullable `KategoriId` — foreign key o gölge sütunda. `[ForeignKey(nameof(Kategori))]` ekleyince tek sütun (ders notu bölüm 1.8) |
 
 ---
 
