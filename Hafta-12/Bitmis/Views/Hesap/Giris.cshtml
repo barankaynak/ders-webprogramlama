@@ -1,0 +1,44 @@
+@*
+    HAFTA 12 — giriş formu (Hafta 12 ders notu bölüm 4.3).
+    returnUrl formda taşınır: [Authorize] bir sayfadan gelindiyse giriş sonrası oraya dönülür.
+*@
+@model KampusKitap.ViewModels.GirisVM
+@{
+    ViewData["Title"] = "Giriş";
+}
+
+<h1>Giriş</h1>
+
+<div asp-validation-summary="ModelOnly" class="hata-ozet"></div>
+
+<form asp-controller="Hesap" asp-action="Giris" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+    <p>
+        <label asp-for="Eposta"></label><br />
+        <input asp-for="Eposta" size="40" />
+        <br /><span asp-validation-for="Eposta" class="hata"></span>
+    </p>
+    <p>
+        <label asp-for="Parola"></label><br />
+        <input asp-for="Parola" />
+        <br /><span asp-validation-for="Parola" class="hata"></span>
+    </p>
+    <p>
+        <label><input asp-for="BeniHatirla" /> @Html.DisplayNameFor(m => m.BeniHatirla)</label>
+    </p>
+    <p><button type="submit">Giriş yap</button></p>
+</form>
+
+<p class="ipucu">
+    Deneme kullanıcıları (parola <code>appsettings.Development.json</code>'da):
+    <code>admin@@kampus.test</code> (Admin) · <code>uye@@kampus.test</code> (Uye).
+    <br />
+    Giriş yaptıktan sonra F12 → <em>Application</em> → <em>Cookies</em>:
+    <code>.AspNetCore.Identity.Application</code>. İçini okuyamazsınız; şifrelidir.
+</p>
+
+<p>Hesabınız yok mu? <a asp-action="Kayit">Kayıt olun</a>
+   · Hazır sayfa: <a href="/Identity/Account/Login">/Identity/Account/Login</a></p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

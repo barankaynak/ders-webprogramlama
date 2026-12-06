@@ -1,0 +1,14 @@
+@*
+    HAFTA 12 — AccessDeniedPath (Hafta 12 ders notu bölüm 5.2).
+    Giriş yapmış ama rolü yetmeyen kullanıcı buraya yönlenir.
+    "Kimsin" sorusunun cevabı var; "buna izinli misin" sorusunun cevabı hayır.
+*@
+@{
+    ViewData["Title"] = "Yetki yok";
+}
+
+<h1>Bu sayfaya yetkiniz yok</h1>
+
+<p>Giriş yaptınız (<strong>@User.Identity?.Name</strong>), ama bu sayfa için gereken rol sizde yok.</p>
+<p class="ipucu">İstenen adres: <code>@ViewData["ReturnUrl"]</code></p>
+<p><a asp-controller="Home" asp-action="Index">← Ana sayfa</a></p>

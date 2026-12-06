@@ -1,0 +1,35 @@
+@*
+    HAFTA 12 — cookie'nin taşıdığı claim'ler (Hafta 12 ders notu bölüm 2.3).
+    Liste controller'da hazırlandı (User.Claims); view yalnızca gösterir.
+    Bu sayfa veritabanına GİTMEZ: claim'ler her request'te cookie'den okunur.
+*@
+@model List<KampusKitap.ViewModels.ClaimSatiriVM>
+@{
+    ViewData["Title"] = "Kimim";
+}
+
+<h1>Kimim</h1>
+
+@if (Model.Count == 0)
+{
+    @* Başlangıç'ta TODO 12.6 boşken bu sayfa giriş yapmadan da açılır *@
+    <p class="ipucu">Hiç claim yok: giriş yapmadınız, ama sayfa yine açıldı (TODO 12.6).</p>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>Claim türü</th><th>Değer</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr><td><code>@c.Tur</code></td><td>@c.Deger</td></tr>
+            }
+        </tbody>
+    </table>
+
+    <p class="ipucu">
+        <code>nameidentifier</code> kullanıcının Id'sidir (AspNetUsers.Id); <code>role</code> satırları
+        rollerdir. Rolü veritabanında değiştirirseniz bu tablo <strong>değişmez</strong>:
+        cookie girişte yazıldı. Çıkış yapıp yeniden girince güncellenir.
+    </p>
+}

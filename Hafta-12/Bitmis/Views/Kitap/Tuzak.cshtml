@@ -1,0 +1,45 @@
+@*
+    HAFTA 11 — N+1 (Hafta 11 ders notu bölüm 3.1).
+    Bu view veritabanına GİTMEZ: listeyi controller hazırlar, view yalnızca gösterir (Hafta 3).
+    Fark controller'da:
+    /Kitap/Tuzak              ⚠️ BİLEREK YANLIŞ: kitaplar 1 sorguyla, kategorileri DÖNGÜDE birer sorguyla
+                              geldi. 11 kitap → 12 SELECT. Hata yok, sayfa doğru. Konsolda sayın.
+    /Kitap/Tuzak?duzelt=true  Doğrusu: Include ile TEK sorgu (JOIN) — TODO 11.7.
+*@
+@model List<KampusKitap.ViewModels.TuzakSatiriVM>
+@{
+    var duzelt = ViewData["Duzelt"] is true;
+}
+
+<h1>🕳️ N+1: satır başına bir sorgu</h1>
+
+@if (!duzelt)
+{
+    <div class="uyari">
+        <strong>Bu sayfanın controller'ı kasten yanlış yazılmıştır.</strong> Çalışıyor — tuzak tam olarak bu.
+        Uygulamanın konsolunda bu sayfa için kaç tane <code>SELECT</code> var?
+    </div>
+}
+else
+{
+    <div class="ipucu">
+        <strong>Kategoriler <code>Include</code> ile geldiyse</strong> adları aşağıda görünür ve konsolda bu sayfa
+        için tek bir <code>SELECT … INNER JOIN</code> vardır.
+    </div>
+}
+
+<ul class="tuzak-liste">
+    @foreach (var k in Model)
+    {
+        <li>@k.Baslik — @(k.Kategori ?? "(kategori gelmedi — Include yok)")</li>
+    }
+</ul>
+
+@if (!duzelt)
+{
+    <p class="ipucu">Doğrusu: <a asp-action="Tuzak" asp-route-duzelt="true">/Kitap/Tuzak?duzelt=true</a></p>
+}
+else
+{
+    <p class="ipucu"><a asp-action="Tuzak">← yanlış sürüm</a></p>
+}
