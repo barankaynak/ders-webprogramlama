@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="KampusKitap.csproj" />
+  <Project Path="Istemci/KampusKitap.Istemci.csproj" />
+</Solution>

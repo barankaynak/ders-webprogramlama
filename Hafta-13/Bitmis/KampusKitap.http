@@ -1,0 +1,89 @@
+# =================================================================
+# HAFTA 13 — API'yi elle denemek (Hafta 13 ders notu bölüm 2.7)
+# Visual Studio: her request'in üstündeki "Send request" bağlantısı. Response sağda açılır.
+# Önce uygulamayı çalıştırın. ### iki request'i birbirinden ayırır.
+# =================================================================
+
+@adres = http://localhost:5073
+
+### Liste
+GET {{adres}}/api/kitaplar
+
+### Kategoriye göre (Edebiyat = 1)
+GET {{adres}}/api/kitaplar?kategori=1
+
+### Tek kitap
+GET {{adres}}/api/kitaplar/3
+
+### Olmayan kitap → 404
+GET {{adres}}/api/kitaplar/999
+
+### Token'sız ekleme → 401 (TODO 13.6'dan sonra)
+POST {{adres}}/api/kitaplar
+Content-Type: application/json
+
+{
+  "baslik": "Deneme",
+  "yazar": "Ben",
+  "fiyat": 50,
+  "kategoriId": 1
+}
+
+### Giriş: response'taki accessToken'ı "giris" adıyla saklıyoruz
+# @name giris
+POST {{adres}}/api/hesap/login
+Content-Type: application/json
+
+{
+  "email": "admin@kampus.test",
+  "password": "Kampus2026"
+}
+
+# Aşağıdaki request'lerden önce girişi bir kez gönderin: Authorization başlıkları
+# onun response'undaki accessToken'ı okur ({{giris.response.body.$.accessToken}}).
+
+### Token'la ekleme → 201 + Location
+POST {{adres}}/api/kitaplar
+Content-Type: application/json
+Authorization: Bearer {{giris.response.body.$.accessToken}}
+
+{
+  "baslik": "Deneme",
+  "yazar": "Ben",
+  "fiyat": 50,
+  "kategoriId": 1
+}
+
+### Content-Type yok → 415 (Hata Köşesi)
+POST {{adres}}/api/kitaplar
+Authorization: Bearer {{giris.response.body.$.accessToken}}
+
+{ "baslik": "Deneme", "yazar": "Ben", "fiyat": 50, "kategoriId": 1 }
+
+### Doğrulama hatası → 400 ProblemDetails
+POST {{adres}}/api/kitaplar
+Content-Type: application/json
+Authorization: Bearer {{giris.response.body.$.accessToken}}
+
+{ "baslik": "", "fiyat": 0, "kategoriId": 1 }
+
+### Silme → 204 (Id'yi eklediğiniz kitabınkiyle değiştirin)
+DELETE {{adres}}/api/kitaplar/12
+Authorization: Bearer {{giris.response.body.$.accessToken}}
+
+### OpenAPI belgesi
+GET {{adres}}/openapi/v1.json
+
+### MCP: araçları listele (ham JSON-RPC)
+POST {{adres}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }
+
+### MCP: bir aracı çağır
+POST {{adres}}/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "kitap_ara", "arguments": { "metin": "Atay" } } }

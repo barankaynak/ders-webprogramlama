@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>KampusKitap — tarayıcıdaki API istemcisi</title>
+    <link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body class="container py-4">
+    <!--
+        HAFTA 13 — tarayıcıdaki istemci (Hafta 13 ders notu bölüm 3.3).
+        Bu sayfayı sunucu ÜRETMEZ: wwwroot'tan olduğu gibi gelir (statik dosya). İçinde Razor yok,
+        model yok. Veriyi JavaScript'in fetch'i /api/kitaplar'dan JSON olarak alır ve tabloyu
+        tarayıcıda kurar. SPA'lar (React, Angular, Vue) ve mobil uygulamalar böyle çalışır.
+
+        Adres kutusu boşsa request AYNI origin'e gider (bu sayfanın geldiği yer): CORS sorusu yok.
+        Kutuya başka bir origin yazarsanız (ör. http://localhost:5073) request başka bir ORIGIN'e gider:
+        tarayıcı response'u, sunucu izin vermedikçe sayfaya vermez (CORS, bölüm 3.5). F12 → Console.
+    -->
+    <h1 class="h3">Kitaplar <small class="text-muted">— fetch ile /api/kitaplar</small></h1>
+
+    <div class="row g-2 my-3">
+        <div class="col-md-5">
+            <input id="kok" class="form-control" placeholder="API kökü (boş = bu site)" />
+        </div>
+        <div class="col-md-3">
+            <select id="kategori" class="form-select">
+                <option value="">Tüm kategoriler</option>
+                <option value="1">Edebiyat</option>
+                <option value="2">Bilgisayar</option>
+                <option value="3">Bilim kurgu</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button id="getir" class="btn btn-primary w-100">Getir</button>
+        </div>
+    </div>
+
+    <p id="durum" class="text-muted"></p>
+
+    <table class="table table-sm">
+        <thead><tr><th>Id</th><th>Başlık</th><th>Yazar</th><th class="text-end">Fiyat</th><th>Kategori</th></tr></thead>
+        <tbody id="satirlar"></tbody>
+    </table>
+
+    <script>
+        const durum = document.getElementById('durum');
+        const satirlar = document.getElementById('satirlar');
+
+        async function getir() {
+            const kok = document.getElementById('kok').value.trim();
+            const kategori = document.getElementById('kategori').value;
+            const adres = kok + '/api/kitaplar' + (kategori ? '?kategori=' + kategori : '');
+            satirlar.replaceChildren();
+            try {
+                // fetch: tarayıcının HTTP istemcisi. Varsayılan metot GET.
+                const cevap = await fetch(adres);
+                durum.textContent = 'GET ' + adres + ' → ' + cevap.status;
+                if (!cevap.ok) return;
+                const kitaplar = await cevap.json();      // JSON → JavaScript dizisi
+                for (const k of kitaplar) {
+                    const tr = document.createElement('tr');
+                    // textContent: veriyi METİN olarak yazar. innerHTML ile yazsaydık bir kitap
+                    // başlığındaki <script> çalışırdı (Hafta 5'teki XSS'in tarayıcıdaki hâli).
+                    for (const deger of [k.id, k.baslik, k.yazar, k.fiyat.toFixed(2) + ' TL', k.kategori]) {
+                        const td = document.createElement('td');
+                        td.textContent = deger;
+                        tr.appendChild(td);
+                    }
+                    tr.children[3].className = 'text-end';
+                    satirlar.appendChild(tr);
+                }
+            } catch (hata) {
+                // CORS engeli de buraya düşer: tarayıcı cevabın ayrıntısını JavaScript'e vermez.
+                durum.textContent = 'GET ' + adres + ' → başarısız: ' + hata.message + ' (F12 → Console)';
+            }
+        }
+
+        document.getElementById('getir').addEventListener('click', getir);
+        getir();
+    </script>
+</body>
+</html>

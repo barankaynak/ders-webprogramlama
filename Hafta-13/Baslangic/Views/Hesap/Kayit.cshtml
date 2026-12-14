@@ -1,0 +1,47 @@
+@*
+    HAFTA 12 — kayıt formu (Hafta 12 ders notu bölüm 4.2).
+    Aynı işi Identity.UI'nin hazır sayfası da yapar: /Identity/Account/Register.
+    İkisi aynı AspNetUsers tablosuna yazar.
+*@
+@model KampusKitap.ViewModels.KayitVM
+@{
+    ViewData["Title"] = "Kayıt";
+}
+
+<h1>Kayıt</h1>
+
+@* Parola politikasının hataları (UserManager.CreateAsync → sonuc.Errors) buraya düşer *@
+<div asp-validation-summary="ModelOnly" class="hata-ozet"></div>
+
+<form asp-controller="Hesap" asp-action="Kayit" method="post">
+    <p>
+        <label asp-for="Eposta"></label><br />
+        <input asp-for="Eposta" size="40" />
+        <br /><span asp-validation-for="Eposta" class="hata"></span>
+    </p>
+    <p>
+        <label asp-for="Parola"></label><br />
+        <input asp-for="Parola" />
+        <br /><span asp-validation-for="Parola" class="hata"></span>
+    </p>
+    <p>
+        <label asp-for="ParolaTekrar"></label><br />
+        <input asp-for="ParolaTekrar" />
+        <br /><span asp-validation-for="ParolaTekrar" class="hata"></span>
+    </p>
+    <p><button type="submit">Kayıt ol</button></p>
+</form>
+
+<p class="ipucu">
+    Parola politikası (Program.cs): en az 8 karakter, büyük harf, küçük harf ve rakam.
+    <code>kampus</code> yazıp deneyin: kurallardan hangisi tutmuyorsa hepsi ayrı satır olarak gelir.
+    <br />
+    Kayıttan sonra DB Browser'da <code>AspNetUsers</code> tablosunun <code>PasswordHash</code> sütununa bakın:
+    parolanız orada <strong>yok</strong>.
+</p>
+
+<p>Hesabınız var mı? <a asp-action="Giris">Giriş yapın</a></p>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,48 @@
+@*
+    HAFTA 12 — Favorilerim (Hafta 12 ders notu bölüm 5.3).
+    Liste controller'da, giriş yapan kullanıcıya göre süzüldü (TODO 12.7).
+*@
+@model List<KampusKitap.ViewModels.FavoriSatiriVM>
+@{
+    ViewData["Title"] = "Favorilerim";
+}
+
+<h1>Favorilerim</h1>
+
+@if (Model.Count == 0)
+{
+    <p>Henüz favori yok. Bir kitabın sayfasında <strong>☆ Favorilere ekle</strong>'ye basın.</p>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>#</th><th>Kitap</th><th>Kimin</th><th>Eklendi</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var f in Model)
+            {
+                <tr>
+                    <td>@f.Id</td>
+                    <td><a asp-controller="Kitap" asp-action="Detay" asp-route-id="@f.KitapId">@f.Baslik</a></td>
+                    <td>@f.Sahibi</td>
+                    <td>@f.Eklendi.ToString("g")</td>
+                    <td>
+                        <form asp-action="Sil" asp-route-id="@f.Id" method="post">
+                            <button type="submit">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (Model.Any(f => f.Sahibi != User.Identity?.Name))
+{
+    @* Başlangıç'ta TODO 12.7 boşken *@
+    <p class="ipucu"><strong>Başkalarının favorileri de listede</strong> ("Kimin" sütunu): sorgu sahibine göre süzülmüyor (TODO 12.7).</p>
+}
+
+<p class="ipucu">
+    🕳️ Satırın <code>#</code> sütunu, Sil formunun adresidir: <code>POST /Favori/Sil/3</code>.
+    Başka bir kullanıcının favori numarasıyla bu adrese POST gönderilirse ne olur? (TODO 12.8)
+</p>

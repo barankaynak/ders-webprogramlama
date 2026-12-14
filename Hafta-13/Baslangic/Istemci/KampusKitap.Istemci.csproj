@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    HAFTA 13 — KampusKitap'in İSTEMCİSİ (Hafta 13 ders notu bölüm 3).
+    Bir konsol programı: tarayıcı değil, HTML görmez, cookie'yi kendiliğinden göndermez.
+    Web projesiyle aynı çözümde (KampusKitap.slnx) ama ondan BAĞIMSIZ: web projesine referansı
+    yok, onun sınıflarını tanımaz. İkisinin ortak noktası yalnızca HTTP ve JSON — sözleşme budur.
+
+    Çalıştırmak: önce KampusKitap'i başlatın, sonra bu projeye sağ tık →
+    Debug → Start New Instance (ya da komut satırında: dotnet run, Istemci klasöründe).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!--
+    MCP istemcisi için resmî C# SDK'nın çekirdeği (sunucu tarafı ModelContextProtocol.AspNetCore'du).
+    HttpClient ve JSON için paket gerekmez: System.Net.Http.Json .NET'in içinde.
+  -->
+  <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.4.1" />
+  </ItemGroup>
+
+</Project>
